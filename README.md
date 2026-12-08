@@ -2,16 +2,7 @@
 
 Pet breed classification with VGG16 on a small part of the Oxford-IIIT Pet dataset.
 
-This repo contains our course project for Introduction to Deep Learning. We compared four ways to train the same VGG16 network on a small dataset and we measured accuracy, loss, training time and how much the pretrained weights changed.
-
-Team members:
-
-- Abdelfatah M. A. Alhoot, Student ID 2321051372
-- Abdulrahman Zeineddin, Student ID 2321051355
-- Hafiz Hamza Ashfaq, Student ID 2621061703
-- Yusuf Alrayes Alsandafi, Student ID 2321021370
-
-Fatih Sultan Mehmet Vakif University, Department of Software Engineering.
+This repo contains a course project comparing four ways to train the same VGG16 network on a small dataset. We measured accuracy, loss, training time and how much the pretrained weights changed.
 
 ## What this project is about
 
@@ -35,7 +26,13 @@ We split the data into three parts. Training is 60 percent with 720 photos. Vali
 
 The label comes from the file name. For example a file named Siamese_67.jpg belongs to the Siamese class. We changed the breed names to numbers 0 to 5 with an encoder and then to one-hot vectors for the categorical cross-entropy loss.
 
-Sample photos from the six breeds are in figures/fig01_samples.png. The class distribution chart is in figures/fig02_classdist.png. Each breed has 200 photos, so the classes are balanced and accuracy is a fair metric.
+![Sample photos from the six breeds](figures/fig01_samples.png)
+
+Figure 1: One sample photo from each of the six breeds. Top row: Persian, Siamese, Bengal. Bottom row: beagle, pug, boxer. The photos show the kind of variation in the dataset, for example different poses, backgrounds and lighting.
+
+![Class distribution of the selected subset](figures/fig02_classdist.png)
+
+Figure 2: Class distribution of the selected subset. Each breed has 200 photos, so the classes are perfectly balanced. Balanced classes mean test accuracy is a fair metric for comparing the methods.
 
 ## Model
 
@@ -105,11 +102,23 @@ Main results on the full training set with 720 training photos:
 
 Note on the two Gradual numbers. 95.00% is the result after Block 5 only. 94.17% is the final model after also opening Block 4. The difference is only 2 test photos out of 240.
 
-The bar charts are in figures/fig03_test_accuracy_time.png. The chart uses the final Gradual model, so it shows 94.2% and 362 seconds. Freezing is fast because only 66,438 parameters train and no gradients are needed for the convolution layers. Gradual takes the longest total time among the pretrained methods because it has three stages.
+The bar charts show the same results in a different way. The chart uses the final Gradual model, so it shows 94.2% and 362 seconds. Freezing is fast because only 66,438 parameters train and no gradients are needed for the convolution layers. Gradual takes the longest total time among the pretrained methods because it has three stages.
 
-Training curves are in figures/fig04_training_curves.png. Scratch learns slowly and noisily and starts to overfit. The pretrained methods learn very fast. In the Gradual curve the dashed lines show where Block 5 and Block 4 were unlocked.
+![Test accuracy and training time](figures/fig03_test_accuracy_time.png)
 
-Confusion matrices are in figures/fig05_confusion_matrices.png. Scratch makes many mistakes. For example it gets only 13 of 40 beagles and 14 of 40 boxers correct. Gradual final gets all 40 Bengals correct. Its weakest class is boxer with 31 of 40 correct, and 8 boxers are predicted as beagle.
+Figure 3: Test accuracy (left) and training time (right) for the four methods on 720 training photos. Grey is Scratch, blue is Freezing, green is Gradual final model, orange is Direct. Accuracy jumps from 52.08% for Scratch to above 93% for Freezing and Gradual. Direct is lower at 87.92%. Training time is longest for Scratch in a single run and for Gradual in total because Gradual has three stages.
+
+The training curves show how each method learns over epochs. Scratch learns slowly and noisily and starts to overfit, which means the gap between training accuracy and validation accuracy grows. The pretrained methods learn very fast in the first few epochs. In the Gradual curve the dashed lines show where Block 5 and Block 4 were unlocked.
+
+![Training and validation accuracy curves](figures/fig04_training_curves.png)
+
+Figure 4: Training accuracy (blue line) and validation accuracy (red line) for the four methods. Top left is Scratch. Top right is Freezing. Bottom left is Gradual with dashed lines where Block 5 and Block 4 were unlocked. Bottom right is Direct. Scratch stays low and uneven. The three pretrained methods reach high validation accuracy quickly because they start from ImageNet features.
+
+Confusion matrices show which breeds are mixed up on the test set. Scratch makes many mistakes. For example it gets only 13 of 40 beagles and 14 of 40 boxers correct. Gradual final gets all 40 Bengals correct. Its weakest class is boxer with 31 of 40 correct, and 8 boxers are predicted as beagle.
+
+![Confusion matrices on the test set](figures/fig05_confusion_matrices.png)
+
+Figure 5: Confusion matrices on the test set with 40 photos per breed. Rows are the true breed and columns are the predicted breed. The dark diagonal cells are correct predictions. Scratch has many off-diagonal mistakes. Freezing, Gradual and Direct are much cleaner. Gradual has one clear weakness, boxers predicted as beagles.
 
 Classification report for the final Gradual model on the test set:
 
@@ -130,9 +139,17 @@ We measured weight drift for each pretrained convolution layer. Drift is the siz
 
 Freezing has 0 percent drift everywhere because its weights never change. Blocks 1 to 3 also have 0 percent for Gradual and Direct because they were never trained. This check confirms that freezing worked correctly.
 
-For Blocks 4 and 5, Gradual drifts less than Direct in every layer. The average drift is 0.7935 percent for Gradual and 1.4943 percent for Direct. In other words Direct changed the pretrained weights about twice as much. The chart is in figures/fig06_weight_drift.png.
+For Blocks 4 and 5, Gradual drifts less than Direct in every layer. The average drift is 0.7935 percent for Gradual and 1.4943 percent for Direct. In other words Direct changed the pretrained weights about twice as much.
 
-We also compared validation loss during joint training, when the classifier and the unfrozen blocks train together. After the first joint epoch, Gradual validation loss is 0.2643 while Direct starts at 1.001 because its classifier is still random. The best validation loss is 0.1953 for Gradual and 0.2811 for Direct. Gradual has a short spike up to 0.964 when Block 4 is first unlocked, but it recovers quickly. The chart is in figures/fig07_validation_loss.png.
+![Weight drift for Blocks 4 and 5](figures/fig06_weight_drift.png)
+
+Figure 6: Relative weight drift of Block 4 and Block 5. Blue bars are Gradual where the classifier was trained first. Orange bars are Direct where the classifier started random. Direct moved more in every layer. Block 4 layers changed least under Gradual because they were opened last and for the shortest time. Block 5 layers changed most in both methods.
+
+We also compared validation loss during joint training, when the classifier and the unfrozen blocks train together. After the first joint epoch, Gradual validation loss is 0.2643 while Direct starts at 1.001 because its classifier is still random. The best validation loss is 0.1953 for Gradual and 0.2811 for Direct. Gradual has a short spike up to 0.964 when Block 4 is first unlocked, but it recovers quickly.
+
+![Validation loss during joint training](figures/fig07_validation_loss.png)
+
+Figure 7: Validation loss during joint training. Green is Gradual where the classifier was trained first. Orange is Direct where the classifier started random. Direct starts high at 1.001 and settles near 0.28. Gradual starts low at 0.2643 and settles near 0.20. The green spike is the moment Block 4 is unlocked in Gradual.
 
 Together with the test accuracies, Gradual 94.17 percent versus Direct 87.92 percent, this shows that training the classifier first protects the pretrained features.
 
@@ -149,7 +166,9 @@ We repeated all four methods with 60 training photos (10 per breed) and 300 trai
 
 Gradual loses the least accuracy when data becomes small. From 720 to 60 photos it drops by 16.25 points, while Direct drops by 35.42 points. Drift is also lower for Gradual at every size. At 60 photos it is 0.45 percent versus 1.11 percent for Direct. At 300 photos it is 0.53 percent versus 1.26 percent. At 720 photos it is 0.79 percent versus 1.49 percent.
 
-The plots are in figures/fig08_sensitivity.png. The left plot shows accuracy against training set size. The middle plot shows training time. The right plot shows weight drift.
+![Accuracy, time and drift against training set size](figures/fig08_sensitivity.png)
+
+Figure 8: Sensitivity to training set size. Left plot is test accuracy against the number of training photos. Middle plot is training time. Right plot is average weight drift of Blocks 4 and 5 for Gradual and Direct. Gradual stays on top for accuracy at every size and Direct always has higher drift. Training time grows with more photos for every method.
 
 ## Discussion
 
@@ -194,14 +213,14 @@ In short, freezing is already a strong method for small datasets. Gradual fine-t
 
 Figures:
 
-- figures/fig01_samples.png : one sample photo from each breed
-- figures/fig02_classdist.png : class distribution, 200 photos per breed
-- figures/fig03_test_accuracy_time.png : test accuracy and training time bars
-- figures/fig04_training_curves.png : training and validation accuracy curves
-- figures/fig05_confusion_matrices.png : confusion matrices on the test set
-- figures/fig06_weight_drift.png : weight drift for Blocks 4 and 5
-- figures/fig07_validation_loss.png : validation loss during joint training
-- figures/fig08_sensitivity.png : accuracy, time and drift against training set size
+- fig01_samples.png: one sample photo from each breed
+- fig02_classdist.png: class distribution, 200 photos per breed
+- fig03_test_accuracy_time.png: test accuracy and training time bars
+- fig04_training_curves.png: training and validation accuracy curves
+- fig05_confusion_matrices.png: confusion matrices on the test set
+- fig06_weight_drift.png: weight drift for Blocks 4 and 5
+- fig07_validation_loss.png: validation loss during joint training
+- fig08_sensitivity.png: accuracy, time and drift against training set size
 
 Results:
 
