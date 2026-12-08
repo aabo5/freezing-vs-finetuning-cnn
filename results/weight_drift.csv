@@ -1,0 +1,14 @@
+Layer,Freezing (%),Gradual (%),Direct (%)
+block1_conv1,0.0,0.0,0.0
+block1_conv2,0.0,0.0,0.0
+block2_conv1,0.0,0.0,0.0
+block2_conv2,0.0,0.0,0.0
+block3_conv1,0.0,0.0,0.0
+block3_conv2,0.0,0.0,0.0
+block3_conv3,0.0,0.0,0.0
+block4_conv1,0.0,0.343,1.1731
+block4_conv2,0.0,0.431,1.6043
+block4_conv3,0.0,0.4125,1.5401
+block5_conv1,0.0,1.1777,1.4503
+block5_conv2,0.0,1.1838,1.5248
+block5_conv3,0.0,1.2129,1.6733

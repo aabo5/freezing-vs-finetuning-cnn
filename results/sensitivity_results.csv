@@ -1,0 +1,13 @@
+Method,Size,Images,Accuracy (%),Time (s),Avg Drift Block4-5 (%)
+Scratch,Small,60,24.17,82.54,
+Freezing,Small,60,63.75,112.77,
+Gradual,Small,60,77.92,153.30,0.45
+Direct,Small,60,52.50,72.19,1.11
+Scratch,Medium,300,33.33,154.17,
+Freezing,Medium,300,88.75,133.54,
+Gradual,Medium,300,91.25,215.07,0.53
+Direct,Medium,300,80.00,95.31,1.26
+Scratch,Full,720,52.08,396.09,
+Freezing,Full,720,93.33,211.38,
+Gradual,Full,720,94.17,361.70,0.79
+Direct,Full,720,87.92,194.59,1.49

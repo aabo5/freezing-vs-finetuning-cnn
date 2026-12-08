@@ -1,0 +1,6 @@
+Method,Test Accuracy (%),Test Loss,Training Time (s),Epochs
+Scratch,52.08,1.28,396.09,24
+Freezing,93.33,0.19,211.38,50
+Gradual (block5 only),95.00,0.17,312.34,70
+Gradual (block5 + block4),94.17,0.25,361.70,76
+Direct,87.92,0.41,194.59,30
